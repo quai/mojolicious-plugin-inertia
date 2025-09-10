@@ -126,7 +126,12 @@ sub register ($self, $app, $config = {}) {
         # Include validation errors if present
         if (my $validation = $c->validation) {
             if ($validation->has_error) {
-                $all_props->{errors} = $validation->errors;
+                # Convert failed fields to error format expected by frontend
+                my %errors;
+                for my $field (@{$validation->failed}) {
+                    $errors{$field} = ["Field is required or invalid"];
+                }
+                $all_props->{errors} = \%errors;
             }
         }
         
@@ -203,7 +208,12 @@ sub register ($self, $app, $config = {}) {
         # Include validation errors if present
         if (my $validation = $c->validation) {
             if ($validation->has_error) {
-                $all_props->{errors} = $validation->errors;
+                # Convert failed fields to error format expected by frontend
+                my %errors;
+                for my $field (@{$validation->failed}) {
+                    $errors{$field} = ["Field is required or invalid"];
+                }
+                $all_props->{errors} = \%errors;
             }
         }
         
@@ -240,15 +250,8 @@ sub register ($self, $app, $config = {}) {
         };
     });
     
-    # Override redirect_to to handle Inertia requests
-    my $original_redirect_to = $app->can('redirect_to');
-    $app->helper(redirect_to => sub ($c, @args) {
-        if ($c->stash('inertia.request')) {
-            my $location = @args == 1 ? $args[0] : $c->url_for(@args);
-            return $c->inertia_location($location);
-        }
-        return $c->$original_redirect_to(@args);
-    });
+    # Note: Inertia redirects should use inertia_location() explicitly
+    # We don't override redirect_to to avoid conflicts
 }
 
 1;

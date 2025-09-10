@@ -91,7 +91,7 @@ $t->post_ok('/users' => form => {
     email => 'testuser@example.com',
     bio => 'This is a test user'
   })->status_is(302)
-  ->header_like('Location', qr/users/\d+/);
+  ->header_like('Location', qr/users\/\d+/);
 
 # Test user update
 $t->put_ok('/users/1' => form => {

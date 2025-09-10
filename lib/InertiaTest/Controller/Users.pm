@@ -100,7 +100,7 @@ sub store ($self) {
     
     push @users, $user;
     
-    $self->flash(success => "User '{$user->{name}}' created successfully!");
+    $self->flash(success => "User '$user->{name}' created successfully!");
     $self->redirect_to('user', id => $user->{id});
 }
 
@@ -152,7 +152,7 @@ sub update ($self) {
     $user->{bio} = $validation->param('bio') || '';
     $user->{updated_at} = time();
     
-    $self->flash(success => "User '{$user->{name}}' updated successfully!");
+    $self->flash(success => "User '$user->{name}' updated successfully!");
     $self->redirect_to('user', id => $user->{id});
 }
 
@@ -167,7 +167,7 @@ sub destroy ($self) {
     
     my $user = splice @users, $user_index, 1;
     
-    $self->flash(success => "User '{$user->{name}}' deleted successfully!");
+    $self->flash(success => "User '$user->{name}' deleted successfully!");
     $self->redirect_to('users');
 }
 

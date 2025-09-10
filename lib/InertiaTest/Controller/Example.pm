@@ -41,7 +41,7 @@ sub contact ($self) {
     
     # Flash success message and redirect
     $self->flash(success => "Thank you, $name! Your message has been received.");
-    $self->redirect_to('/forms');
+    $self->redirect_to('forms');
 }
 
 sub login_form ($self) {

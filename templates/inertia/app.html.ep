@@ -145,7 +145,7 @@
 </head>
 <body>
     <!-- Development mode indicator -->
-    <% if ($ENV{MOJO_MODE} // 'development') eq 'development' { %>
+    <% if (($ENV{MOJO_MODE} || 'development') eq 'development') { %>
         <div class="dev-indicator">DEV</div>
     <% } %>
     
