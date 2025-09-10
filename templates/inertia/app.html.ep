@@ -5,11 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>InertiaTest</title>
     
-    <!-- Vite/Svelte CSS -->
-    <% if (-f 'public/dist/assets/index.css') { %>
-        <link rel="stylesheet" href="/dist/assets/index.css">
-    <% } elsif (-f 'client/src/app.css') { %>
-        <!-- Development fallback -->
+    <!-- CSS will be loaded by manifest or fallback styles below -->
+    <% unless (-f 'public/dist/.vite/manifest.json') { %>
+        <!-- Development fallback styles -->
         <style>
             body {
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -156,10 +154,34 @@
     <div id="app" data-page="<%= inertia_page_json %>"></div>
     
     <!-- Vite/Svelte JavaScript -->
-    <% if (-f 'public/dist/assets/index.js') { %>
-        <script type="module" src="/dist/assets/index.js"></script>
-    <% } elsif (-f 'client/dist/assets/index.js') { %>
-        <script type="module" src="/client/dist/assets/index.js"></script>
+    <% 
+    my $manifest_path = 'public/dist/.vite/manifest.json';
+    my $js_file = '';
+    my $css_file = '';
+    
+    if (-f $manifest_path) {
+        eval {
+            use JSON::PP;
+            my $manifest_content = do {
+                open my $fh, '<', $manifest_path or die "Cannot open $manifest_path: $!";
+                local $/;
+                <$fh>
+            };
+            my $manifest = decode_json($manifest_content);
+            if ($manifest->{'src/app.js'}) {
+                $js_file = '/dist/' . $manifest->{'src/app.js'}{file};
+                if ($manifest->{'src/app.js'}{css}) {
+                    $css_file = '/dist/' . $manifest->{'src/app.js'}{css}[0];
+                }
+            }
+        };
+    }
+    %>
+    <% if ($css_file) { %>
+        <link rel="stylesheet" href="<%= $css_file %>">
+    <% } %>
+    <% if ($js_file) { %>
+        <script type="module" src="<%= $js_file %>"></script>
     <% } else { %>
         <!-- Development server -->
         <script type="module">
