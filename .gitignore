@@ -1,0 +1,28 @@
+# Perl
+*.bak
+*.swp
+*~
+local/
+.carton/
+
+# Node.js
+node_modules/
+client/dist/
+client/.svelte-kit/
+client/build/
+
+# Build artifacts
+public/dist/
+
+# Development
+*.log
+log/
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.local
