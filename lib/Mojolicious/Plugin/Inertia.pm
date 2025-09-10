@@ -250,8 +250,8 @@ sub register ($self, $app, $config = {}) {
         };
     });
     
-    # Note: Inertia redirects should use inertia_location() explicitly
-    # We don't override redirect_to to avoid conflicts
+    # Note: For proper Inertia redirects, controllers should use regular redirect_to
+    # The plugin will handle converting them to proper HTTP redirects automatically
 }
 
 1;

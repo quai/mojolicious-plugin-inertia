@@ -52,7 +52,7 @@ sub show ($self) {
     
     unless ($user) {
         $self->flash(error => 'User not found.');
-        return $self->redirect_to('users');
+        return $self->inertia_location($self->url_for('users'));
     }
     
     my $can = {
@@ -101,7 +101,7 @@ sub store ($self) {
     push @users, $user;
     
     $self->flash(success => "User '$user->{name}' created successfully!");
-    $self->redirect_to('user', id => $user->{id});
+    $self->inertia_location($self->url_for('user', id => $user->{id}));
 }
 
 sub edit ($self) {
@@ -110,7 +110,7 @@ sub edit ($self) {
     
     unless ($user) {
         $self->flash(error => 'User not found.');
-        return $self->redirect_to('users');
+        return $self->inertia_location($self->url_for('users'));
     }
     
     $self->inertia('Users/Edit', {
@@ -124,7 +124,7 @@ sub update ($self) {
     
     unless ($user) {
         $self->flash(error => 'User not found.');
-        return $self->redirect_to('users');
+        return $self->inertia_location($self->url_for('users'));
     }
     
     my $validation = $self->validation;
@@ -153,7 +153,7 @@ sub update ($self) {
     $user->{updated_at} = time();
     
     $self->flash(success => "User '$user->{name}' updated successfully!");
-    $self->redirect_to('user', id => $user->{id});
+    $self->inertia_location($self->url_for('user', id => $user->{id}));
 }
 
 sub destroy ($self) {
@@ -162,13 +162,13 @@ sub destroy ($self) {
     
     unless (defined $user_index) {
         $self->flash(error => 'User not found.');
-        return $self->redirect_to('users');
+        return $self->inertia_location($self->url_for('users'));
     }
     
     my $user = splice @users, $user_index, 1;
     
     $self->flash(success => "User '$user->{name}' deleted successfully!");
-    $self->redirect_to('users');
+    $self->inertia_location($self->url_for('users'));
 }
 
 # API endpoints for testing

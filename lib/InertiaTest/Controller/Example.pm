@@ -72,7 +72,7 @@ sub login ($self) {
         });
         
         $self->flash(success => 'Successfully logged in!');
-        $self->redirect_to('/');
+        $self->inertia_location($self->url_for('/'));
     } else {
         $self->flash(error => 'Invalid email or password.');
         $self->inertia('Auth/Login');
@@ -83,7 +83,7 @@ sub logout ($self) {
     # Clear session
     $self->session(expires => 1);
     $self->flash(success => 'Successfully logged out.');
-    $self->redirect_to('/');
+    $self->inertia_location($self->url_for('/'));
 }
 
 1;

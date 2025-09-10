@@ -23,9 +23,10 @@ sub startup ($self) {
                 };
             },
             flash => sub ($c) {
+                # Get flash data without consuming it first
                 my $flash = $c->flash;
-                return $flash if %$flash;
-                return {};
+                # Return the flash data if it exists
+                return %$flash ? $flash : undef;
             },
         },
         root_view => 'inertia/app',
