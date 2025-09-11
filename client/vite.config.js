@@ -14,16 +14,21 @@ export default defineConfig({
   },
   
   server: {
-    host: 'localhost',
+    host: '0.0.0.0',
     port: 5173,
     strictPort: true,
     hmr: {
-      host: 'localhost',
-      port: 5173
+      port: 5173,
+      host: 'localhost.0x484c.com'
+    },
+    cors: true,
+    watch: {
+      usePolling: true,
+      interval: 1000,
+      ignored: ['**/node_modules/**', '**/vite.config.js']
     }
   },
   
-  // Resolve path for development
   resolve: {
     alias: {
       '@': new URL('./src', import.meta.url).pathname

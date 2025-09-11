@@ -64,6 +64,12 @@ trap cleanup SIGINT SIGTERM
 print_status "Starting InertiaTest development environment..."
 echo ""
 
+# Clean any existing built assets to ensure development mode
+if [ -d "public/dist" ]; then
+    print_info "Removing built assets to ensure development mode..."
+    rm -rf public/dist
+fi
+
 # Start Vite development server in the background
 print_status "Starting Vite dev server on http://localhost:5173..."
 cd client
