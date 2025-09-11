@@ -158,8 +158,10 @@
     my $manifest_path = 'public/dist/.vite/manifest.json';
     my $js_file = '';
     my $css_file = '';
+    my $is_production = ($ENV{MOJO_MODE} || 'development') eq 'production';
     
-    if (-f $manifest_path) {
+    # Only use manifest in production mode or if FORCE_MANIFEST env var is set
+    if ($is_production && -f $manifest_path) {
         eval {
             use JSON::PP;
             my $manifest_content = do {
@@ -183,57 +185,9 @@
     <% if ($js_file) { %>
         <script type="module" src="<%= $js_file %>"></script>
     <% } else { %>
-        <!-- Development server -->
-        <script type="module">
-            // Simple fallback for when Vite dev server isn't running
-            console.warn('Vite dev server not detected. Please run: cd client && npm run dev');
-            
-            // Basic Inertia client simulation for testing
-            window.addEventListener('DOMContentLoaded', function() {
-                const pageElement = document.getElementById('app');
-                const pageData = JSON.parse(pageElement.dataset.page);
-                
-                // Simple component renderer
-                function renderComponent(component, props) {
-                    let html = '<div class="container">';
-                    
-                    // Basic navigation
-                    html += '<nav>';
-                    html += '<a href="/">Home</a>';
-                    html += '<a href="/about">About</a>';
-                    html += '<a href="/users">Users</a>';
-                    html += '<a href="/forms">Forms</a>';
-                    html += '</nav>';
-                    
-                    // Flash messages
-                    if (props.flash && Object.keys(props.flash).length > 0) {
-                        for (const [type, message] of Object.entries(props.flash)) {
-                            html += '<div class="alert alert-' + type + '">' + message + '</div>';
-                        }
-                    }
-                    
-                    // Component content
-                    html += '<div class="card">';
-                    html += '<h1>' + component + '</h1>';
-                    html += '<pre>' + JSON.stringify(props, null, 2) + '</pre>';
-                    html += '</div>';
-                    
-                    html += '</div>';
-                    return html;
-                }
-                
-                pageElement.innerHTML = renderComponent(pageData.component, pageData.props);
-                
-                // Basic navigation handling
-                document.addEventListener('click', function(e) {
-                    const link = e.target.closest('a[href^="/"]');
-                    if (link && !link.getAttribute('download')) {
-                        e.preventDefault();
-                        window.location.href = link.href;
-                    }
-                });
-            });
-        </script>
+        <!-- Development mode: Connect to Vite dev server -->
+        <script type="module" src="http://localhost:5173/@vite/client"></script>
+        <script type="module" src="http://localhost:5173/src/app.js"></script>
     <% } %>
     
     <!-- Progress bar script -->
