@@ -51,7 +51,9 @@ sub show ($self) {
     my $user = _find_user($id);
     
     unless ($user) {
+        $self->app->log->info("Setting flash message: User not found for ID $id");
         $self->flash(error => 'User not found.');
+
         return $self->inertia_location($self->url_for('users'));
     }
     

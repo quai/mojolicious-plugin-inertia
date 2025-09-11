@@ -12,8 +12,8 @@ sub startup ($self) {
     # Configure Inertia plugin
     $self->plugin('Inertia' => {
         version => sub ($c) {
-            # Try to read version from Vite manifest, fallback to timestamp
-            return $c->_read_manifest_version() || time();
+            # Try to read version from Vite manifest, fallback to stable version
+            return $c->_read_manifest_version() || '1.0.0';
         },
         shared => {
             # Shared data available to all Inertia responses
@@ -23,10 +23,8 @@ sub startup ($self) {
                 };
             },
             flash => sub ($c) {
-                # Get flash data without consuming it first
-                my $flash = $c->flash;
-                # Return the flash data if it exists
-                return %$flash ? $flash : undef;
+                my $session_flash = $c->session('flash') || {};
+                return %$session_flash ? $session_flash : undef;
             },
         },
         root_view => 'inertia/app',
