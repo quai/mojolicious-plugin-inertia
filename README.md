@@ -94,9 +94,9 @@ $c->inertia_share(flash => 'Success!');
 # Handle redirects
 $c->inertia_location('/dashboard');
 
-# Lazy evaluation for expensive data
+# Optional props for expensive data
 $c->inertia('Dashboard', {
-    stats => $c->inertia_lazy(sub { expensive_query() })
+    stats => $c->inertia_optional(sub { expensive_query() })
 });
 
 # Version management

@@ -331,9 +331,9 @@ $self->inertia_share(
     permissions => $self->current_user->permissions
 );
 
-# Lazy evaluation
+# Optional props
 $self->inertia('Dashboard', {
-    stats => $self->inertia_lazy(sub { $self->_expensive_stats_query }),
+    stats => $self->inertia_optional(sub { $self->_expensive_stats_query }),
     user_count => sub { $self->app->db->select('users', [\'count(*)'])->array->[0] }
 });
 ```
@@ -421,7 +421,7 @@ $self->inertia('Dashboard', {
 2. **Advanced Asset Versioning**: Manifest file integration
 3. **Partial Reloads**: Optimize data transfer
 4. **Validation Integration**: Seamless validation error handling
-5. **Lazy Evaluation**: Performance optimization for expensive props
+5. **Optional Props**: Performance optimization for expensive props
 
 ### Phase 3: Advanced Integration
 
@@ -520,7 +520,7 @@ sub register ($self, $app, $config = {}) {
         my $shared = $c->stash('inertia.shared') || {};
         my $all_props = { %$shared, %$props };
         
-        # Handle lazy evaluation
+        # Handle optional props evaluation
         for my $key (keys %$all_props) {
             if (ref $all_props->{$key} eq 'CODE') {
                 $all_props->{$key} = $all_props->{$key}->();
@@ -552,7 +552,7 @@ sub register ($self, $app, $config = {}) {
         my $props = $c->stash('inertia_props') || {};
         my $all_props = { %$shared, %$props };
         
-        # Evaluate lazy props
+        # Evaluate optional props
         for my $key (keys %$all_props) {
             if (ref $all_props->{$key} eq 'CODE') {
                 $all_props->{$key} = $all_props->{$key}->();
