@@ -35,7 +35,7 @@
             id="name"
             class="form-control"
             class:is-invalid={$form.errors.name}
-            bind:value={$form.data.name}
+            bind:value={$form.name}
             disabled={$form.processing}
           />
           {#if $form.errors.name}
@@ -50,7 +50,7 @@
             id="email"
             class="form-control"
             class:is-invalid={$form.errors.email}
-            bind:value={$form.data.email}
+            bind:value={$form.email}
             disabled={$form.processing}
           />
           {#if $form.errors.email}
@@ -65,7 +65,7 @@
             id="subject"
             class="form-control"
             class:is-invalid={$form.errors.subject}
-            bind:value={$form.data.subject}
+            bind:value={$form.subject}
             disabled={$form.processing}
           />
           {#if $form.errors.subject}
@@ -80,7 +80,7 @@
             class="form-control"
             class:is-invalid={$form.errors.message}
             rows="5"
-            bind:value={$form.data.message}
+            bind:value={$form.message}
             disabled={$form.processing}
           ></textarea>
           {#if $form.errors.message}

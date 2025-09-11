@@ -28,7 +28,7 @@
             id="name"
             class="form-control"
             class:is-invalid={$form.errors.name}
-            bind:value={$form.data.name}
+            bind:value={$form.name}
             disabled={$form.processing}
             placeholder="Enter full name"
           />
@@ -44,7 +44,7 @@
             id="email"
             class="form-control"
             class:is-invalid={$form.errors.email}
-            bind:value={$form.data.email}
+            bind:value={$form.email}
             disabled={$form.processing}
             placeholder="Enter email address"
           />
@@ -60,7 +60,7 @@
             class="form-control"
             class:is-invalid={$form.errors.bio}
             rows="4"
-            bind:value={$form.data.bio}
+            bind:value={$form.bio}
             disabled={$form.processing}
             placeholder="Tell us about this user..."
           ></textarea>
