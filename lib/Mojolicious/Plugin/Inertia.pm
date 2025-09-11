@@ -31,6 +31,23 @@ sub register ($self, $app, $config = {}) {
         # Add Vary header for proper caching
         $c->res->headers->vary('X-Inertia');
         
+        # Handle JSON body data for Inertia requests
+        if ($c->req->method ne 'GET' && $c->req->headers->content_type && 
+            $c->req->headers->content_type =~ m{^application/json}) {
+            
+            my $json_data = $c->req->json;
+            if ($json_data && ref $json_data eq 'HASH') {
+                # Store JSON data for validation access
+                $c->stash('inertia.json_params' => $json_data);
+                
+                # Merge JSON data into body_params for validation compatibility
+                my $body_params = $c->req->body_params;
+                for my $key (keys %$json_data) {
+                    $body_params->param($key => $json_data->{$key});
+                }
+            }
+        }
+        
         # Version checking
         my $client_version = $c->req->headers->header('X-Inertia-Version') || '';
         my $server_version = $c->_get_inertia_version();
@@ -77,8 +94,8 @@ sub register ($self, $app, $config = {}) {
         }
     });
     
-    # Register lazy evaluation helper
-    $app->helper(inertia_lazy => sub ($c, $callback) {
+    # Register optional evaluation helper
+    $app->helper(inertia_optional => sub ($c, $callback) {
         return $callback;
     });
     
@@ -135,10 +152,7 @@ sub register ($self, $app, $config = {}) {
             }
         }
         
-        # Include flash messages
-        if (my $flash = $c->flash) {
-            $all_props->{flash} = $flash if %$flash;
-        }
+        # Flash messages are now handled via shared data configuration
         
         my $page = {
             component => $component,
@@ -147,6 +161,8 @@ sub register ($self, $app, $config = {}) {
             version => $c->_get_inertia_version(),
         };
         
+        # Add required X-Inertia header for valid Inertia response
+        $c->res->headers->header('X-Inertia' => 'true');
         return $c->render(json => $page);
     });
     
@@ -217,10 +233,7 @@ sub register ($self, $app, $config = {}) {
             }
         }
         
-        # Include flash messages
-        if (my $flash = $c->flash) {
-            $all_props->{flash} = $flash if %$flash;
-        }
+        # Flash messages are now handled via shared data configuration
         
         my $page = {
             component => $c->stash('inertia_component'),
@@ -299,13 +312,13 @@ Shares data that will be available to all Inertia responses in the current reque
 
 Performs a client-side redirect for Inertia requests, or a regular redirect for initial requests.
 
-=head2 inertia_lazy
+=head2 inertia_optional
 
   $c->inertia('Dashboard', {
-    users => $c->inertia_lazy(sub { $expensive_query->() })
+    users => $c->inertia_optional(sub { $expensive_query->() })
   });
 
-Marks a prop as lazy-loaded. The callback will only be executed when the prop is actually needed.
+Marks a prop as optional. The callback will only be executed when the prop is specifically requested during partial reloads.
 
 =head2 inertia_version
 
