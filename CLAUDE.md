@@ -43,6 +43,7 @@ This project implements a complete **InertiaJS adapter for Mojolicious** with a 
 ### Mojolicious Integration
 - ✅ Helper-based API: `$c->inertia()`, `$c->inertia_share()`, `$c->inertia_location()`
 - ✅ Hook-based request detection and preprocessing
+- ✅ JSON body data handling for modern frontend compatibility
 - ✅ Template integration with automatic JSON/HTML switching
 - ✅ Validation error formatting for frontend consumption
 - ✅ Flash message support
@@ -105,9 +106,9 @@ $c->inertia_share(auth => $user_data);
 # Redirects
 $c->inertia_location('/dashboard');
 
-# Lazy evaluation
+# Optional evaluation
 $c->inertia('Page', {
-    expensive_data => $c->inertia_lazy(sub { ... })
+    expensive_data => $c->inertia_optional(sub { ... })
 });
 ```
 
@@ -155,10 +156,14 @@ $c->inertia('Page', {
 **Problem**: Overriding `redirect_to` helper caused method resolution conflicts
 **Solution**: Removed override, use explicit `inertia_location()` for Inertia redirects
 
+### Issue 5: JSON Form Submission Compatibility
+**Problem**: InertiaJS sends form data as JSON (application/json) but Mojolicious controllers expect form-encoded data accessible via `$c->param()`
+**Solution**: Enhanced the plugin's `before_dispatch` hook to detect JSON requests and merge JSON data into `body_params` for validation compatibility. This allows controllers to use standard Mojolicious validation patterns while supporting modern JSON-based frontend frameworks.
+
 ## Production Considerations
 
 ### Performance Optimizations
-- **Lazy Evaluation**: Expensive operations only executed when needed
+- **Optional Props**: Expensive operations only executed when specifically requested
 - **Partial Reloads**: Selective data loading for better performance
 - **Asset Versioning**: Proper cache busting with manifest integration
 - **Shared Data Caching**: Efficient data sharing across requests
