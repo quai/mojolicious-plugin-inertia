@@ -2,8 +2,7 @@ package Mojolicious::Plugin::Inertia;
 use Mojo::Base 'Mojolicious::Plugin', -signatures;
 use Mojo::JSON qw(encode_json decode_json);
 use Mojo::Util qw(md5_sum);
-use Path::Tiny;
-use File::Slurper qw(read_text);
+use Mojo::File;
 
 our $VERSION = '0.01';
 
@@ -252,7 +251,7 @@ sub register ($self, $app, $config = {}) {
         return '1.0.0' unless -f $manifest_path;
         
         eval {
-            my $manifest_content = read_text($manifest_path);
+            my $manifest_content = Mojo::File->new($manifest_path)->slurp;
             my $manifest = decode_json($manifest_content);
             
             # Create version based on manifest content hash
